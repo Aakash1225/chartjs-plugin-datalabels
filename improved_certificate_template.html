@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% block body %}
+
+<div class="header_2">
+    <div style="position: relative; width: 100%; text-align: center;">
+        <p class="certificate-title" style="margin: 0; font-weight: bold; font-size: 70px; display: inline-block;line-height: 0.8;">Certificate</p>
+        <div class="certificate-subtitle">INSPECTION CERTIFICATE SMOKE DETECTION SYSTEM</div>
+        <div id="qrcode" style="position: absolute; right: 0; top: 25%; transform: translateY(-25%);margin-top:3px" aria-label="QR Code for certificate verification"></div>
+    </div>
+
+    {% include 'certificate_info.html' %}
+
+</div>
+
+{% for d in context %}
+<table class="table" style="border:0.75px solid black; margin-bottom: 10px; width: 100%;">
+  <tbody>
+    <tr>
+      <th scope="row" style="width: 25%;">MAKE</th>
+      <td style="width: 25%;">{{ d.make|default:"N/A" }}</td>
+      <th scope="row" style="width: 25%;">SAFETEC</th>
+      <td style="width: 25%;">{{ d.safe_tec|default:"N/A" }}</td>
+    </tr>
+    <tr>
+      <th scope="row" style="width: 25%;">TYPE / MODEL</th>
+      <td style="width: 25%;">{{ d.model|default:"N/A" }}</td>
+      <th scope="row" style="width: 25%;">ALARM TESTED</th>
+      <td style="width: 25%;">{{ d.alarm_tested|default:"N/A" }}</td>
+    </tr>
+    <tr>
+      <th scope="row" style="width: 25%;">SERIAL NO.</th>
+      <td style="width: 25%;">{{ d.sr_no|default:"N/A" }}</td>
+      <th scope="row" style="width: 25%;">NO. OF SENSORS</th>
+      <td style="width: 25%;">{{ d.no_of_sensor_smoke_detector|default:"N/A" }}</td>
+    </tr>
+    <tr>
+      <th scope="row" style="width: 25%;">SUPPLY</th>
+      <td style="width: 25%;">{{ d.supply|default:"N/A" }}</td>
+      <th scope="row" style="width: 25%;">REFERENCE</th>
+      <td style="width: 25%;">{{ d.reference|default:"N/A" }}</td>
+    </tr>
+  </tbody>
+</table>
+{% empty %}
+<div class="alert alert-warning">
+    <p>No certificate data available.</p>
+</div>
+{% endfor %}
+
+<div class="disclaimer" style="border: 0.5px solid #000; padding: 5px; margin: 10px 0;border-bottom:none">
+    <p>This certificate confirms that the above-mentioned Smoke Detection System has been tested,
+        found in fully operational condition and in compliance with the manufacturer specifications. All alarms have
+        been checked and verified as functional as witnessed by ship's crew.
+    </p>
+    <p>All smoke detectors of the following lines of the cargo hold have been </p>
+</div>
+
+<table class="info-table">
+    <thead>
+        <tr>
+            <th style="text-align: center;">LINE</th>
+            <th style="text-align: center;">CARGO HOLD NO.</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for t in table_1 %}
+        <tr>
+            <td style="text-align: center;">{{ forloop.counter }}.</td>
+            <td style="text-align: center;">{{ t.cargo_hold_no|default:"N/A" }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="2" style="text-align: center;">No cargo hold data available</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<script>
+    // Check if QRCode library is available
+    if (typeof QRCode !== 'undefined') {
+        const currentDomain = window.location.hostname;
+        const currentPort = window.location.port ? ':' + window.location.port : '';
+        const certNumber = "{{ data.cert_number|default:'' }}";
+        
+        if (certNumber) {
+            const qrcode = new QRCode(document.getElementById('qrcode'), {
+                text: currentDomain + currentPort + "?cert_number=" + certNumber,
+                width: 60,
+                height: 60,
+                colorDark : '#000',
+                colorLight : '#fff',
+                correctLevel : QRCode.CorrectLevel.H
+            });
+        } else {
+            document.getElementById('qrcode').innerHTML = '<p style="font-size: 10px;">No certificate number</p>';
+        }
+    } else {
+        console.error('QRCode library not loaded');
+        document.getElementById('qrcode').innerHTML = '<p style="font-size: 10px;">QR Code unavailable</p>';
+    }
+</script>
+{% endblock %}
