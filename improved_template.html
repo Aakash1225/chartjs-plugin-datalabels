@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block head %}
+    <!-- QR Code Library -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+{% endblock %}
+
+{% block body %}
+<div class="header_2">
+    <div style="position: relative; width: 100%; text-align: center;">
+        <h1 class="certificate-title" style="margin: 0; font-weight: bold; font-size: 70px; display: inline-block; line-height: 0.8;">Certificate</h1>
+        <div class="certificate-subtitle">INSPECTION CERTIFICATE SMOKE DETECTION SYSTEM</div>
+        <div id="qrcode" style="position: absolute; right: 0; top: 25%; transform: translateY(-25%); margin-top: 3px;" aria-label="QR Code for certificate verification"></div>
+    </div>
+
+    {% include 'certificate_info.html' %}
+</div>
+
+<!-- Equipment Information Tables -->
+{% for d in context %}
+<table class="table equipment-table" style="border: 0.75px solid black; margin-bottom: 10px; width: 100%;" role="table">
+    <tbody>
+        <tr>
+            <th scope="row" style="width: 25%;">MAKE</th>
+            <td style="width: 25%;">{{ d.make|default:"-" }}</td>
+            <th scope="row" style="width: 25%;">SAFETEC</th>
+            <td style="width: 25%;">{{ d.safe_tec|default:"-" }}</td>
+        </tr>
+        <tr>
+            <th scope="row" style="width: 25%;">TYPE / MODEL</th>
+            <td style="width: 25%;">{{ d.model|default:"-" }}</td>
+            <th scope="row" style="width: 25%;">ALARM TESTED</th>
+            <td style="width: 25%;">{{ d.alarm_tested|default:"-" }}</td>
+        </tr>
+        <tr>
+            <th scope="row" style="width: 25%;">SERIAL NO.</th>
+            <td style="width: 25%;">{{ d.sr_no|default:"-" }}</td>
+            <th scope="row" style="width: 25%;">NO. OF SENSORS</th>
+            <td style="width: 25%;">{{ d.no_of_sensor_smoke_detector|default:"-" }}</td>
+        </tr>
+        <tr>
+            <th scope="row" style="width: 25%;">SUPPLY</th>
+            <td style="width: 25%;">{{ d.supply|default:"-" }}</td>
+            <th scope="row" style="width: 25%;">REFERENCE</th>
+            <td style="width: 25%;">{{ d.reference|default:"-" }}</td>
+        </tr>
+    </tbody>
+</table>
+{% empty %}
+    <p class="no-data">No equipment data available.</p>
+{% endfor %}
+
+<!-- Disclaimer Section -->
+<div class="disclaimer" style="border: 0.5px solid #000; padding: 5px; margin: 10px 0; border-bottom: none;">
+    <p>This certificate confirms that the above-mentioned Smoke Detection System has been tested,
+        found in fully operational condition and in compliance with the manufacturer specifications. All alarms have
+        been checked and verified as functional as witnessed by ship's crew.
+    </p>
+    <p>All smoke detectors of the following lines of the cargo hold have been tested and verified:</p>
+</div>
+
+<!-- Cargo Hold Information Table -->
+<table class="info-table" style="border: 0.75px solid black; width: 100%;" role="table">
+    <thead>
+        <tr>
+            <th scope="col" style="text-align: center; border: 0.75px solid black; padding: 8px;">LINE</th>
+            <th scope="col" style="text-align: center; border: 0.75px solid black; padding: 8px;">CARGO HOLD NO.</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for t in table_1 %}
+        <tr>
+            <td style="text-align: center; border: 0.75px solid black; padding: 8px;">{{ forloop.counter }}.</td>
+            <td style="text-align: center; border: 0.75px solid black; padding: 8px;">{{ t.cargo_hold_no|default:"-" }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="2" style="text-align: center; border: 0.75px solid black; padding: 8px;">No cargo hold data available.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    try {
+        // Get current domain and protocol
+        const protocol = window.location.protocol;
+        const hostname = window.location.hostname;
+        const port = window.location.port || (protocol === 'https:' ? '443' : '80');
+        
+        // Safely get certificate number
+        const certNumber = "{{ data.cert_number|escapejs }}";
+        
+        // Construct full URL
+        const qrUrl = `${protocol}//${hostname}:8000?cert_number=${encodeURIComponent(certNumber)}`;
+        
+        // Generate QR code
+        const qrcode = new QRCode(document.getElementById('qrcode'), {
+            text: qrUrl,
+            width: 60,
+            height: 60,
+            colorDark: '#000',
+            colorLight: '#fff',
+            correctLevel: QRCode.CorrectLevel.H
+        });
+        
+        console.log('QR Code generated successfully for URL:', qrUrl);
+    } catch (error) {
+        console.error('Error generating QR code:', error);
+        // Fallback: show certificate number as text
+        const qrDiv = document.getElementById('qrcode');
+        qrDiv.innerHTML = `<small>Cert: {{ data.cert_number|escapejs }}</small>`;
+    }
+});
+</script>
+
+<style>
+    .equipment-table th {
+        background-color: #f8f9fa;
+        font-weight: bold;
+    }
+    
+    .equipment-table td, .equipment-table th {
+        border: 0.75px solid black;
+        padding: 8px;
+    }
+    
+    .info-table th, .info-table td {
+        border: 0.75px solid black;
+        padding: 8px;
+    }
+    
+    .no-data {
+        text-align: center;
+        font-style: italic;
+        color: #666;
+        margin: 20px 0;
+    }
+    
+    @media print {
+        .equipment-table, .info-table {
+            break-inside: avoid;
+        }
+    }
+</style>
+{% endblock %}
